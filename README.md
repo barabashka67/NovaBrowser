@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/brand/nova-mark.svg" width="112" alt="NØVA Browser mark" />
+<img src="assets/brand/nova-logo.webp" width="112" alt="NØVA Browser mark" />
 
 # NØVA BROWSER
 
