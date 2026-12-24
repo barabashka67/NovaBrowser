@@ -1,25 +1,92 @@
-# NØVA Browser
+<!-- NØVA BROWSER / REPOSITORY LANDING PAGE -->
 
-**Private by design. Secure by default.**
+<div align="center">
 
-NØVA Browser is a Windows-first privacy-focused browser project. The initial development focus is a hardened browser shell, transparent privacy controls, tracker protection, and carefully integrated network privacy modes.
+<img src="assets/brand/nova-mark.svg" width="112" alt="NØVA Browser mark" />
 
-## Project goals
+# NØVA BROWSER
 
-- Windows 10/11 desktop application.
-- Premium graphite-and-glass interface.
-- Hybrid network privacy modes, including Tor integration.
-- Clear protection status and leak-prevention controls.
-- No hidden telemetry; privacy-preserving defaults.
+### PRIVATE BY DESIGN · SECURE BY DEFAULT
 
-## Security principles
+A Windows-first browser project built around **privacy, clarity and deliberate control**.
 
-- Do not claim perfect or absolute anonymity.
-- Do not silently route traffic through untrusted proxies.
-- Keep Tor mode isolated and fail closed if its required route is unavailable.
-- Avoid custom cryptography; rely on audited, maintained components.
-- Document limitations and threat models.
+[![Platform](https://img.shields.io/badge/PLATFORM-WINDOWS_10%2F11-242A30?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/STATUS-EARLY_DEVELOPMENT-59636E?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/LICENSE-TBD-242A30?style=for-the-badge)](#)
 
-## Status
+[OVERVIEW](#overview) · [DESIGN](#design-language) · [SECURITY](#security-model) · [ROADMAP](#roadmap)
 
-Early development. Not ready for sensitive or production use.
+</div>
+
+---
+
+## OVERVIEW
+
+NØVA is an independent browser project for Windows 10 and 11. Its purpose is to make privacy controls understandable, visible and dependable instead of hiding them behind technical menus.
+
+The project is being developed with a **hybrid privacy model**: conventional browsing with hardened privacy protections, plus an explicitly selected Tor-backed mode for traffic that must use the Tor network.
+
+> NØVA is under active development. It is not yet a released browser and must not be relied on for sensitive activity.
+
+## DESIGN LANGUAGE
+
+The product and its developer-facing materials share one visual system derived from the NØVA identity:
+
+| Foundation | Direction |
+|:--|:--|
+| Palette | Obsidian, graphite, brushed silver, restrained ice-white highlights |
+| Surfaces | Layered dark glass, subtle borders, controlled depth |
+| Typography | Wide, heavy display headings; highly legible UI text |
+| Icons | One consistent outline icon family, uniform stroke and proportions |
+| Motion | Quiet, purposeful transitions; no distracting effects |
+| Layout | Spacious, precise, editorial and minimal |
+
+The browser interface will use a cohesive icon set and a typography system with extended display styles. Emoji are not part of the product interface.
+
+See [DESIGN SYSTEM](docs/DESIGN_SYSTEM.md).
+
+## PRIVACY ARCHITECTURE
+
+- **Network modes:** direct hardened browsing and an explicitly enabled Tor mode.
+- **Tracker protection:** block known tracking domains and third-party tracking techniques.
+- **Fingerprinting resistance:** reduce unnecessary entropy and avoid unstable, self-defeating spoofing.
+- **Leak controls:** test DNS, WebRTC and route isolation; report the limits of each protection.
+- **Local data controls:** clear session data and provide understandable storage controls.
+- **No hidden telemetry:** diagnostics must be opt-in, minimal and documented.
+
+### Important security boundaries
+
+NØVA will not claim perfect anonymity. Tor does not make a user invulnerable, and browser fingerprinting cannot be solved by changing a few exposed values. Tor mode must fail closed if its required route is unavailable; it must never silently fall back to a direct connection.
+
+See [SECURITY MODEL](docs/SECURITY.md).
+
+## ROADMAP
+
+- [x] Establish project identity and initial repository documentation
+- [ ] Define application architecture and supported runtime
+- [ ] Build the Windows desktop shell and navigation
+- [ ] Integrate a maintained browser engine
+- [ ] Implement privacy dashboard and tracker controls
+- [ ] Add isolated Tor mode and route verification
+- [ ] Add automated privacy and leak regression tests
+- [ ] Publish signed preview builds and release documentation
+
+## DEVELOPMENT PRINCIPLES
+
+1. Prefer maintained, independently reviewed components over custom security code.
+2. Make privacy state visible and understandable.
+3. Keep network modes explicit; never silently change a user's route.
+4. Test claims with repeatable checks.
+5. Do not collect browsing history, page contents or identifiers for analytics.
+
+## PROJECT STATUS
+
+NØVA is currently in the architecture and foundation phase. No installer or production browser build is available yet.
+
+<div align="center">
+
+**NØVA BROWSER**
+
+<sub>Quiet interface. Clear controls. Privacy without theatre.</sub>
+
+</div>
