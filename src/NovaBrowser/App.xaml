@@ -1,0 +1,32 @@
+<Application x:Class="NovaBrowser.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <Color x:Key="Obsidian">#171B20</Color>
+    <Color x:Key="Graphite">#20252B</Color>
+    <Color x:Key="Slate">#303841</Color>
+    <Color x:Key="Steel">#65717C</Color>
+    <Color x:Key="Silver">#B8C2CB</Color>
+    <Color x:Key="Ice">#F3F8FC</Color>
+    <SolidColorBrush x:Key="Bg" Color="{StaticResource Obsidian}"/>
+    <SolidColorBrush x:Key="Surface" Color="{StaticResource Graphite}"/>
+    <SolidColorBrush x:Key="Surface2" Color="{StaticResource Slate}"/>
+    <SolidColorBrush x:Key="TextMain" Color="{StaticResource Ice}"/>
+    <SolidColorBrush x:Key="TextMuted" Color="{StaticResource Silver}"/>
+    <SolidColorBrush x:Key="Line" Color="#46515C"/>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="Background" Value="#293039"/>
+      <Setter Property="BorderBrush" Value="#46515C"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="13,8"/>
+      <Setter Property="FontFamily" Value="Inter"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#39434E"/><Setter TargetName="bd" Property="BorderBrush" Value="#8FAFC5"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Opacity" Value=".78"/></Trigger></ControlTemplate.Triggers></ControlTemplate>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/><Setter Property="Background" Value="#171B20"/><Setter Property="BorderBrush" Value="#46515C"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="14,10"/><Setter Property="FontFamily" Value="Inter"/><Setter Property="FontSize" Value="14"/>
+    </Style>
+  </Application.Resources>
+</Application>
