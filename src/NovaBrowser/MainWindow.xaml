@@ -3,31 +3,31 @@
     <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="48"/><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="26"/></Grid.RowDefinitions>
     <Border Grid.Row="0" Background="#1D2228" BorderBrush="#35404A" BorderThickness="0,0,0,1">
       <Grid Margin="22,0"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="28" Height="28" CornerRadius="9" Background="#303841" BorderBrush="#65717C" BorderThickness="1"><TextBlock Text="N" FontFamily="Barlow Condensed" FontSize="21" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="NØVA" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="Barlow Condensed" FontSize="24" FontWeight="ExtraBold" CharacterSpacing="110"/><TextBlock Text="BROWSER" Margin="9,5,0,0" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" CharacterSpacing="180"/></StackPanel>
-        <TextBlock Grid.Column="2" Text="PRIVATE BY DESIGN" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" CharacterSpacing="140"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="28" Height="28" CornerRadius="9" Background="#303841" BorderBrush="#65717C" BorderThickness="1"><TextBlock Text="N" FontFamily="Barlow Condensed" FontSize="21" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="NØVA" Margin="11,0,0,0" VerticalAlignment="Center" FontFamily="Barlow Condensed" FontSize="24" FontWeight="ExtraBold"/><TextBlock Text="BROWSER" Margin="9,5,0,0" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}"/></StackPanel>
+        <TextBlock Grid.Column="2" Text="PRIVATE BY DESIGN" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}"/>
       </Grid>
     </Border>
     <Border Grid.Row="1" Background="#20252B" BorderBrush="#35404A" BorderThickness="0,0,0,1">
-      <DockPanel Margin="18,0" LastChildFill="True"><StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center"><Button Content="+" Width="36" Height="30" Padding="0" Click="NewTab_Click"/><TextBlock Text="  TAB 01" Margin="12,0" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMuted}" CharacterSpacing="100"/></StackPanel><TextBlock Text="  " /></DockPanel>
+      <DockPanel Margin="18,0" LastChildFill="True"><StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center"><Button Content="+" Width="36" Height="30" Padding="0" Click="NewTab_Click"/><TextBlock Text="  TAB 01" Margin="12,0" VerticalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMuted}"/></StackPanel><TextBlock Text="  " /></DockPanel>
     </Border>
     <Grid Grid.Row="2" Margin="18,8">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Button Content="‹" Width="38" Margin="0,0,7,0" Click="Back_Click"/><Button Grid.Column="1" Content="›" Width="38" Margin="0,0,7,0" Click="Forward_Click"/><Button Grid.Column="2" Content="↻" Width="38" Margin="0,0,10,0" Click="Reload_Click"/>
       <TextBox x:Name="AddressBox" Grid.Column="3" VerticalContentAlignment="Center" Padding="15,7" Text="https://duckduckgo.com" KeyDown="AddressBox_KeyDown"/>
-      <Button Grid.Column="4" Content="SHIELD  ON" Margin="9,0,7,0" Click="Shield_Click"/>
+      <Button Grid.Column="4" Content="SHIELD INFO" Margin="9,0,7,0" Click="Shield_Click"/>
       <Button Grid.Column="5" Content="NETWORK" Click="Network_Click"/>
     </Grid>
     <Grid Grid.Row="3">
       <wv2:WebView2 x:Name="Browser" Visibility="Visible"/>
       <Grid x:Name="StartPanel" Background="#171B20" Visibility="Collapsed">
         <StackPanel Width="620" VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Text="NØVA" FontFamily="Barlow Condensed" FontSize="76" FontWeight="ExtraBold" CharacterSpacing="140" HorizontalAlignment="Center"/>
-          <TextBlock Text="PRIVATE BY DESIGN. SECURE BY DEFAULT." FontSize="10" CharacterSpacing="230" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,34"/>
+          <TextBlock Text="NØVA" FontFamily="Barlow Condensed" FontSize="76" FontWeight="ExtraBold" HorizontalAlignment="Center"/>
+          <TextBlock Text="PRIVATE BY DESIGN. SECURE BY DEFAULT." FontSize="10" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,34"/>
           <TextBox x:Name="SearchBox" Height="54" FontSize="16" Padding="20,14" Text="Search privately or enter an address" KeyDown="SearchBox_KeyDown"/>
-          <TextBlock Text="A CLEARER WAY TO BROWSE" HorizontalAlignment="Center" Margin="0,24,0,0" Foreground="#788591" FontSize="10" CharacterSpacing="180"/>
+          <TextBlock Text="A CLEARER WAY TO BROWSE" HorizontalAlignment="Center" Margin="0,24,0,0" Foreground="#788591" FontSize="10"/>
         </StackPanel>
       </Grid>
     </Grid>
-    <Border Grid.Row="4" Background="#20252B" BorderBrush="#35404A" BorderThickness="0,1,0,0"><DockPanel Margin="18,0"><TextBlock Text="NØVA CORE  ·  PREVIEW" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" CharacterSpacing="120" Foreground="{StaticResource TextMuted}"/><TextBlock x:Name="StatusText" DockPanel.Dock="Right" Text="STANDARD CONNECTION" VerticalAlignment="Center" FontSize="9" CharacterSpacing="100" Foreground="#AFC0CC"/></DockPanel></Border>
+    <Border Grid.Row="4" Background="#20252B" BorderBrush="#35404A" BorderThickness="0,1,0,0"><DockPanel Margin="18,0"><TextBlock Text="NØVA CORE  ·  PREVIEW" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}"/><TextBlock x:Name="StatusText" DockPanel.Dock="Right" Text="STANDARD CONNECTION" VerticalAlignment="Center" FontSize="9" Foreground="#AFC0CC"/></DockPanel></Border>
   </Grid>
 </Window>
