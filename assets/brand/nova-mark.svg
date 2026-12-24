@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+<title id="title">NØVA Browser mark</title>
+<defs>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f5f8fa"/>
+    <stop offset=".38" stop-color="#aeb8c1"/>
+    <stop offset=".72" stop-color="#65717c"/>
+    <stop offset="1" stop-color="#e2e8ed"/>
+  </linearGradient>
+  <radialGradient id="glow"><stop stop-color="#f7fcff"/><stop offset=".24" stop-color="#d9e7f1"/><stop offset="1" stop-color="#aab8c5" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="10" y="10" width="236" height="236" rx="52" fill="#20252b" stroke="#65717c" stroke-width="3"/>
+<circle cx="128" cy="119" r="82" fill="none" stroke="url(#metal)" stroke-width="13" opacity=".9"/>
+<path d="M75 62 L116 119 Q121 126 128 119 L181 62 M75 176 L116 119 Q121 112 128 119 L181 176" fill="none" stroke="url(#metal)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="119" r="40" fill="url(#glow)" opacity=".65"/>
+<path d="M128 88 Q135 112 159 119 Q135 126 128 150 Q121 126 97 119 Q121 112 128 88Z" fill="#f4fbff"/>
+</svg>
