@@ -64,6 +64,8 @@ public partial class MainWindow : Window
     private void Navigate(string value)
     {
         if (!_initialized) return;
+        StartPanel.Visibility = Visibility.Collapsed;
+        Browser.Visibility = Visibility.Visible;
         var target = NormalizeAddress(value);
         AddressBox.Text = target;
         Browser.CoreWebView2.Navigate(target);
