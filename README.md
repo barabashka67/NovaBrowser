@@ -63,7 +63,7 @@ See [SECURITY MODEL](docs/SECURITY.md).
 ## ROADMAP
 
 - [x] Establish project identity and initial repository documentation
-- [ ] Define application architecture and supported runtime
+- [x] Define initial Windows application structure and supported runtime
 - [ ] Build the Windows desktop shell and navigation
 - [ ] Integrate a maintained browser engine
 - [ ] Implement privacy dashboard and tracker controls
@@ -81,7 +81,7 @@ See [SECURITY MODEL](docs/SECURITY.md).
 
 ## PROJECT STATUS
 
-NØVA is currently in the architecture and foundation phase. No installer or production browser build is available yet.
+NØVA is currently in the architecture and foundation phase. The first Windows preview source is now in the repository. It uses the Microsoft Edge WebView2 runtime as a temporary functional shell. Tor routing, tracker filtering, hardened fingerprinting defenses, and verified leak prevention are not implemented yet. Do not use this preview for sensitive activity.
 
 <div align="center">
 
@@ -90,3 +90,15 @@ NØVA is currently in the architecture and foundation phase. No installer or pro
 <sub>Quiet interface. Clear controls. Privacy without theatre.</sub>
 
 </div>
+
+
+## BUILDING THE PREVIEW
+
+Requirements: Windows 10/11, .NET 8 SDK, and Microsoft Edge WebView2 Runtime.
+
+```powershell
+dotnet restore NovaBrowser.sln
+dotnet run --project src/NovaBrowser/NovaBrowser.csproj
+```
+
+A Windows x64 preview artifact is configured through the GitHub Actions workflow at `.github/workflows/windows-build.yml`.
