@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="assets/brand/nova-logo.webp" width="112" alt="NØVA Browser mark" />
+<img src="Gemini_Generated_Image_9f098eb4674b1bad.jpeg" width="112" alt="NØVA Browser mark" />
 
 # NØVA BROWSER
 
