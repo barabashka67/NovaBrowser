@@ -13,6 +13,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path native/nova_core/Cargo.toml --all -- --check
+      - name: Lint Rust core
+        run: cargo clippy --manifest-path native/nova_core/Cargo.toml --all-targets -- -D warnings
+      - name: Test Rust core
+        run: cargo test --manifest-path native/nova_core/Cargo.toml --all-targets
+      - name: Build Rust core
+        run: cargo build --manifest-path native/nova_core/Cargo.toml --release --target x86_64-pc-windows-msvc
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
