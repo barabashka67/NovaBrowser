@@ -24,7 +24,8 @@ The repository now contains a runnable Windows desktop browser shell using Micro
 
 Implemented in the current preview:
 - Address bar with URL normalization and DuckDuckGo search.
-- Back, forward, reload, stop and start-page navigation.
+- Independent browser tabs with per-tab navigation state, title updates and close controls.
+- Back, forward, reload, stop and start-page navigation for the selected tab.
 - A local tracker-domain denylist applied to WebView2 resource requests. The Shield switch enables or disables this filter and reports the number of blocked requests.
 - Local JSON bookmarks saved under the user's local NØVA application data directory.
 - A clear-browsing-data action for the active WebView2 profile.
@@ -64,7 +65,7 @@ GitHub Actions publishes a Windows x64 preview artifact on pushes and manual wor
 - [x] Basic tracker-domain request filtering with a user-visible switch
 - [x] Local bookmarks
 - [x] Clear profile browsing data
-- [ ] Real multi-tab architecture
+- [x] Real multi-tab architecture
 - [ ] Maintained filter-list updates and exception controls
 - [ ] Isolated Tor routing with fail-closed enforcement
 - [ ] Fingerprinting and DNS/WebRTC/IPv6 leak mitigations
