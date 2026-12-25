@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _trackerHosts = new(StringComparer.OrdinalIgnoreCase)
     {
         "doubleclick.net", "google-analytics.com", "googletagmanager.com",
-        " googletagmanager.com", "connect.facebook.net", "facebook.net",
+        "connect.facebook.net", "facebook.net",
         "pixel.facebook.com", "analytics.twitter.com", "ads-twitter.com",
         "static.ads-twitter.com", "scorecardresearch.com", "quantserve.com",
         "hotjar.com", "segment.io", "api.segment.io", "amplitude.com",
