@@ -43,7 +43,7 @@
           <Grid Margin="18,9">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Button Content="←" Width="39" Height="40" FontSize="17" Margin="0,0,7,0" Click="Back_Click" ToolTip="Back"/>
             <Button Grid.Column="1" Content="→" Width="39" Height="40" FontSize="17" Margin="0,0,7,0" Click="Forward_Click" ToolTip="Forward"/>
@@ -58,7 +58,8 @@
             </Border>
             <Button Grid.Column="5" Content="HOME" Height="40" Margin="10,0,7,0" Click="Home_Click"/>
             <Button x:Name="ShieldButton" Grid.Column="6" Content="SHIELD ON" Height="40" Margin="0,0,7,0" Background="#8C263E4D" BorderBrush="#A2A5CDE1" Click="Shield_Click"/>
-            <Button Grid.Column="7" Content="SAVE" Height="40" Click="Bookmark_Click"/>
+            <Button Grid.Column="7" Content="BOOKMARKS" Height="40" Margin="0,0,7,0" Click="OpenBookmarks_Click"/>
+            <Button Grid.Column="8" Content="SAVE" Height="40" Click="Bookmark_Click"/>
           </Grid>
         </Border>
         <Grid Grid.Row="3" x:Name="BrowserSurface" Background="#FF10151A">
@@ -72,6 +73,7 @@
               <TextBlock Text="  /  WEBVIEW2 ENGINE" FontSize="9" Foreground="#8093A1"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+              <Button Content="DOWNLOADS" Padding="9,3" Margin="0,0,8,0" FontSize="9" Click="OpenDownloads_Click"/>
               <Button Content="CLEAR DATA" Padding="9,3" Margin="0,0,14,0" FontSize="9" Click="ClearData_Click"/>
               <TextBlock x:Name="StatusText" Text="INITIALIZING" VerticalAlignment="Center" FontSize="9" Foreground="#B5C8D5"/>
             </StackPanel>
