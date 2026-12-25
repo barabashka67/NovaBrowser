@@ -10,7 +10,7 @@
     <RootNamespace>NovaBrowser</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="..\\..\\Gemini_Generated_Image_9f098eb4674b1bad.jpeg" Link="Assets/NovaMark.jpeg" />
+    <Resource Include="..\..\Gemini_Generated_Image_9f098eb4674b1bad.jpeg" Link="Assets/NovaMark.jpeg" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <Content Include="..\..\native\nova_core\target\x86_64-pc-windows-msvc\release\nova_core.dll"
              Link="nova_core.dll"
