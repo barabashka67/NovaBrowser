@@ -59,7 +59,8 @@ pub unsafe extern "C" fn nova_should_block_host(host: *const c_char) -> u8 {
 
 #[cfg(test)]
 mod tests {
-    use super::is_tracker_host;
+    use super::{is_tracker_host, nova_should_block_host};
+    use std::ffi::CString;
 
     #[test]
     fn blocks_exact_tracker_domain() {
@@ -85,5 +86,31 @@ mod tests {
     #[test]
     fn allows_regular_hosts() {
         assert!(!is_tracker_host("example.com"));
+    }
+
+    #[test]
+    fn does_not_match_parent_domain() {
+        assert!(!is_tracker_host("notdoubleclick.net"));
+        assert!(!is_tracker_host("doubleclick.net.attacker.test"));
+    }
+
+    #[test]
+    fn ffi_returns_zero_for_null_pointer() {
+        // SAFETY: the function explicitly accepts a null pointer and returns zero.
+        assert_eq!(unsafe { nova_should_block_host(std::ptr::null()) }, 0);
+    }
+
+    #[test]
+    fn ffi_matches_known_tracker() {
+        let host = CString::new("stats.google-analytics.com").expect("valid test hostname");
+        // SAFETY: CString guarantees a valid NUL-terminated UTF-8 string for this call.
+        assert_eq!(unsafe { nova_should_block_host(host.as_ptr()) }, 1);
+    }
+
+    #[test]
+    fn ffi_allows_regular_host() {
+        let host = CString::new("example.org").expect("valid test hostname");
+        // SAFETY: CString guarantees a valid NUL-terminated UTF-8 string for this call.
+        assert_eq!(unsafe { nova_should_block_host(host.as_ptr()) }, 0);
     }
 }
