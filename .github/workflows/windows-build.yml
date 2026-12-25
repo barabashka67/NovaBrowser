@@ -46,7 +46,24 @@ jobs:
       - name: Restore
         run: dotnet restore NovaBrowser.sln
       - name: Build
-        run: dotnet publish src/NovaBrowser/NovaBrowser.csproj -c Release -r win-x64 --self-contained false -o artifacts/NOVA-win-x64
+        run: dotnet publish src/NovaBrowser/NovaBrowser.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o artifacts/NOVA-win-x64
+      - name: Add WebView2 runtime installer and setup guide
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "artifacts/NOVA-win-x64/MicrosoftEdgeWebView2Setup.exe"
+          @'
+          NØVA Browser — Windows x64
+
+          1. If NØVA does not open because WebView2 Runtime is missing, run MicrosoftEdgeWebView2Setup.exe once.
+          2. Run "NOVA Browser.exe".
+
+          This package includes the .NET 8 runtime and the NØVA native Rust module.
+          WebView2 Runtime is installed separately by the included official Microsoft installer.
+          Your browsing profile is stored in %LOCALAPPDATA%\NOVA\Browser.
+          Private windows use temporary profiles; this is not network anonymity.
+
+          Windows 10/11 x64.
+          '@ | Set-Content -Path "artifacts/NOVA-win-x64/УСТАНОВКА.txt" -Encoding utf8
       - name: Upload preview
         uses: actions/upload-artifact@v4
         with:
