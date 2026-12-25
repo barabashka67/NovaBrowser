@@ -57,9 +57,12 @@ See [DESIGN SYSTEM](docs/DESIGN_SYSTEM.md) and [SECURITY MODEL](docs/SECURITY.md
 Requirements: Windows 10/11, .NET 8 SDK and Microsoft Edge WebView2 Runtime.
 
 ```powershell
+cargo build --manifest-path native/nova_core/Cargo.toml --release --target x86_64-pc-windows-msvc
 dotnet restore NovaBrowser.sln
 dotnet run --project src/NovaBrowser/NovaBrowser.csproj
 ```
+
+The Rust DLL is optional for local development; if it has not been built, the browser uses the small managed fallback tracker list. GitHub Actions builds and bundles the native DLL before publishing.
 
 GitHub Actions publishes a Windows x64 preview artifact on pushes and manual workflow runs. The WebView2 Evergreen Runtime is a separate prerequisite and is not bundled into the application.
 
