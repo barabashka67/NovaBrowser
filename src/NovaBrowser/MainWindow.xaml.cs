@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Web.WebView2.Core;
@@ -8,6 +10,26 @@ public partial class MainWindow : Window
 {
     private bool _initialized;
     private bool _shieldEnabled = true;
+    private int _blockedRequests;
+    private readonly HashSet<string> _trackerHosts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "doubleclick.net", "google-analytics.com", "googletagmanager.com",
+        " googletagmanager.com", "connect.facebook.net", "facebook.net",
+        "pixel.facebook.com", "analytics.twitter.com", "ads-twitter.com",
+        "static.ads-twitter.com", "scorecardresearch.com", "quantserve.com",
+        "hotjar.com", "segment.io", "api.segment.io", "amplitude.com",
+        "cdn.amplitude.com", "mixpanel.com", "api.mixpanel.com",
+        "clarity.ms", "bat.bing.com", "adnxs.com", "adsrvr.org",
+        "taboola.com", "outbrain.com", "criteo.com", "branch.io"
+    };
+
+    private string ProfileDirectory => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "NOVA", "Browser", "Profiles", "Default");
+
+    private string BookmarkFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "NOVA", "Browser", "bookmarks.json");
 
     public MainWindow()
     {
@@ -19,26 +41,39 @@ public partial class MainWindow : Window
     {
         try
         {
-            var profile = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "NOVA", "Browser", "Profiles", "Default");
-            Directory.CreateDirectory(profile);
-            var environment = await CoreWebView2Environment.CreateAsync(null, profile);
+            Directory.CreateDirectory(ProfileDirectory);
+            var environment = await CoreWebView2Environment.CreateAsync(null, ProfileDirectory);
             await Browser.EnsureCoreWebView2Async(environment);
-            Browser.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            Browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
-            Browser.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
-            Browser.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;
-            Browser.CoreWebView2.Settings.IsPinchZoomEnabled = true;
-            Browser.CoreWebView2.NavigationStarting += (_, e) =>
+            var core = Browser.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = true;
+            core.Settings.IsPasswordAutosaveEnabled = false;
+            core.Settings.IsGeneralAutofillEnabled = false;
+            core.Settings.IsPinchZoomEnabled = true;
+            core.Settings.IsStatusBarEnabled = false;
+
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += OnWebResourceRequested;
+            core.NavigationStarting += (_, e) =>
             {
-                Dispatcher.Invoke(() => AddressBox.Text = e.Uri);
-                StatusText.Text = "STANDARD CONNECTION";
+                Dispatcher.Invoke(() =>
+                {
+                    AddressBox.Text = e.Uri;
+                    StatusText.Text = _shieldEnabled
+                        ? $"SHIELD ON · {_blockedRequests} BLOCKED"
+                        : "SHIELD OFF · STANDARD CONNECTION";
+                });
             };
-            Browser.CoreWebView2.NavigationCompleted += (_, _) =>
-                Dispatcher.Invoke(() => AddressBox.Text = Browser.Source?.ToString() ?? "");
+            core.NavigationCompleted += (_, _) =>
+                Dispatcher.Invoke(() =>
+                {
+                    AddressBox.Text = Browser.Source?.ToString() ?? "";
+                    UpdateStatus();
+                });
+
             Browser.Source = new Uri("https://duckduckgo.com");
             _initialized = true;
+            UpdateStatus();
         }
         catch (Exception ex)
         {
@@ -46,6 +81,31 @@ public partial class MainWindow : Window
             MessageBox.Show("NØVA could not initialize the browser engine. Install or update Microsoft Edge WebView2 Runtime.\n\n" + ex.Message,
                 "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void OnWebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
+    {
+        if (!_shieldEnabled || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri))
+            return;
+
+        var host = uri.Host;
+        if (!_trackerHosts.Any(domain =>
+                host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+                host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        e.Response = Browser.CoreWebView2.Environment.CreateWebResourceResponse(
+            null, 403, "Blocked by NØVA Shield", "Content-Type: text/plain");
+        Interlocked.Increment(ref _blockedRequests);
+        Dispatcher.BeginInvoke(UpdateStatus);
+    }
+
+    private void UpdateStatus()
+    {
+        if (!_initialized) return;
+        StatusText.Text = _shieldEnabled
+            ? $"SHIELD ON · {_blockedRequests} TRACKING REQUESTS BLOCKED · STANDARD ROUTE"
+            : "SHIELD OFF · STANDARD ROUTE";
     }
 
     private static string NormalizeAddress(string input)
@@ -90,27 +150,76 @@ public partial class MainWindow : Window
     private void Reload_Click(object sender, RoutedEventArgs e)
     { if (_initialized) Browser.Reload(); }
 
-    private void NewTab_Click(object sender, RoutedEventArgs e)
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    { if (_initialized) Browser.CoreWebView2.Stop(); }
+
+    private void Home_Click(object sender, RoutedEventArgs e)
     {
+        if (!_initialized) return;
         StartPanel.Visibility = Visibility.Visible;
         Browser.Visibility = Visibility.Collapsed;
         SearchBox.Text = "";
         SearchBox.Focus();
     }
 
+    private void NewTab_Click(object sender, RoutedEventArgs e) => Home_Click(sender, e);
+
     private void Shield_Click(object sender, RoutedEventArgs e)
     {
         _shieldEnabled = !_shieldEnabled;
-        StatusText.Text = _shieldEnabled
-            ? "SHIELD INDICATOR ONLY — FILTERS NOT YET IMPLEMENTED"
-            : "PROTECTION FILTERS NOT YET IMPLEMENTED";
-        MessageBox.Show("The tracker-blocking engine is not implemented in this preview. This control does not currently block trackers.",
-            "NØVA Shield — Preview", MessageBoxButton.OK, MessageBoxImage.Information);
+        ShieldButton.Content = _shieldEnabled ? "SHIELD ON" : "SHIELD OFF";
+        UpdateStatus();
+    }
+
+    private void Bookmark_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized || Browser.Source is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(BookmarkFile)!);
+            var entries = File.Exists(BookmarkFile)
+                ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(BookmarkFile)) ?? new()
+                : new List<string>();
+            var current = Browser.Source.ToString();
+            if (!entries.Contains(current, StringComparer.OrdinalIgnoreCase))
+                entries.Add(current);
+            File.WriteAllText(BookmarkFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
+            StatusText.Text = "BOOKMARK SAVED LOCALLY";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not save bookmark.\n\n" + ex.Message, "NØVA Browser",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void ClearData_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_initialized) return;
+        var answer = MessageBox.Show(
+            "Clear cookies, cached files, browsing history and site storage for this NØVA profile? This will sign you out of websites.",
+            "Clear browsing data", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        try
+        {
+            await Browser.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.All);
+            _blockedRequests = 0;
+            UpdateStatus();
+            MessageBox.Show("Browsing data for this profile has been cleared.", "NØVA Browser",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not clear all browsing data.\n\n" + ex.Message, "NØVA Browser",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void Network_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Network mode: Standard. Tor and proxy routing are not yet integrated. NØVA will never claim Tor protection until the route is implemented and verified.",
+        MessageBox.Show(
+            "Current route: Standard (direct). Tor routing is not integrated in this build. The browser will not label a connection as Tor or anonymous until routing and leak tests are implemented.",
             "NØVA Network", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }
