@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,6 +24,21 @@ public partial class MainWindow : Window
         "api.mixpanel.com", "clarity.ms", "bat.bing.com", "adnxs.com", "adsrvr.org",
         "taboola.com", "outbrain.com", "criteo.com", "branch.io"
     };
+
+    [DllImport("nova_core", EntryPoint = "nova_should_block_host", CallingConvention = CallingConvention.Cdecl)]
+    private static extern byte NovaShouldBlockHost([MarshalAs(UnmanagedType.LPUTF8Str)] string host);
+
+    private bool ShouldBlockHost(string host)
+    {
+        try { return NovaShouldBlockHost(host) != 0; }
+        catch (DllNotFoundException) { return IsKnownTrackerFallback(host); }
+        catch (EntryPointNotFoundException) { return IsKnownTrackerFallback(host); }
+        catch (BadImageFormatException) { return IsKnownTrackerFallback(host); }
+    }
+
+    private bool IsKnownTrackerFallback(string host) =>
+        _trackerHosts.Any(domain => host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
+                                    host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase));
 
     private string ProfileDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "Profiles", "Default");
     private string BookmarkFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "bookmarks.json");
@@ -150,7 +166,7 @@ public partial class MainWindow : Window
     {
         if (!_shieldEnabled || !Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri)) return;
         var host = uri.Host;
-        if (!_trackerHosts.Any(domain => host.Equals(domain, StringComparison.OrdinalIgnoreCase) || host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))) return;
+        if (!ShouldBlockHost(host)) return;
         e.Response = _environment!.CreateWebResourceResponse(null, 403, "Blocked by NØVA Shield", "Content-Type: text/plain");
         Interlocked.Increment(ref _blockedRequests);
         Dispatcher.BeginInvoke(UpdateStatus);
@@ -234,7 +250,7 @@ public partial class MainWindow : Window
         if (answer != MessageBoxResult.Yes) return;
         try
         {
-            await ActiveBrowser.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.All);
+            await ActiveBrowser.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.AllProfile);
             _blockedRequests = 0;
             UpdateStatus();
             MessageBox.Show("Browsing data for this profile has been cleared.", "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Information);
