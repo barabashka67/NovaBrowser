@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         surface.Children.Add(start);
         var tab = new TabItem { Tag = browser, Content = surface, Header = MakeTabHeader("New tab") };
         BrowserTabs.Items.Add(tab);
+        tab.Header = MakeClosableTabHeader(tab, "New tab");
         BrowserTabs.SelectedItem = tab;
         try
         {
@@ -120,13 +121,30 @@ public partial class MainWindow : Window
         return grid;
     }
 
+    private FrameworkElement MakeClosableTabHeader(TabItem tab, string title)
+    {
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 145, TextTrimming = TextTrimming.CharacterEllipsis });
+        var close = new Button { Content = "×", Width = 20, Height = 20, Padding = new Thickness(0), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Close tab" };
+        close.Click += (_, _) => CloseTab(tab);
+        panel.Children.Add(close);
+        return panel;
+    }
+
+    private void CloseTab(TabItem tab)
+    {
+        if (tab.Tag is WebView2 view) view.Dispose();
+        BrowserTabs.Items.Remove(tab);
+        if (BrowserTabs.Items.Count == 0) _ = CreateTabAsync();
+    }
+
     private static string GetPageTitle(WebView2 browser)
     {
         try { return string.IsNullOrWhiteSpace(browser.CoreWebView2.DocumentTitle) ? "New tab" : browser.CoreWebView2.DocumentTitle; }
         catch { return "New tab"; }
     }
 
-    private static void SetTabTitle(TabItem tab, string title) => tab.Header = MakeTabHeader(title);
+    private void SetTabTitle(TabItem tab, string title) => tab.Header = MakeClosableTabHeader(tab, title);
 
     private void OnWebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
