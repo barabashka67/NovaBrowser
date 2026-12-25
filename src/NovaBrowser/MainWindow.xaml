@@ -30,7 +30,7 @@
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
               <Button Content="PRIVATE WINDOW" Padding="11,7" Margin="0,0,15,0" Click="OpenPrivateWindow_Click"/>
               <Ellipse Width="7" Height="7" Fill="#9ED6F3" Margin="0,0,8,0"/>
-              <TextBlock Text="LOCAL PROFILE" FontSize="9" FontWeight="SemiBold" Foreground="#AABBC7"/>
+              <TextBlock x:Name="ProfileLabel" Text="LOCAL PROFILE" FontSize="9" FontWeight="SemiBold" Foreground="#AABBC7"/>
             </StackPanel>
           </Grid>
         </Border>
