@@ -14,6 +14,8 @@ namespace NovaBrowser;
 public partial class MainWindow : Window
 {
     private bool _initialized;
+    private readonly bool _isPrivateWindow;
+    private readonly string _profileDirectory;
     private bool _shieldEnabled = true;
     private int _blockedRequests;
     private CoreWebView2Environment? _environment;
@@ -42,14 +44,26 @@ public partial class MainWindow : Window
         _trackerHosts.Any(domain => host.Equals(domain, StringComparison.OrdinalIgnoreCase) ||
                                     host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase));
 
-    private string ProfileDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "Profiles", "Default");
+    private string ProfileDirectory => _profileDirectory;
     private string BookmarkFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "bookmarks.json");
     private string DownloadDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "NOVA");
     private WebView2? ActiveBrowser => (BrowserTabs.SelectedItem as TabItem)?.Tag as WebView2;
 
-    public MainWindow()
+    public MainWindow() : this(false) { }
+
+    public MainWindow(bool privateMode)
     {
+        _isPrivateWindow = privateMode;
+        _profileDirectory = privateMode
+            ? Path.Combine(Path.GetTempPath(), "NOVA", "PrivateSessions", Guid.NewGuid().ToString("N"))
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "Profiles", "Default");
+
         InitializeComponent();
+        if (_isPrivateWindow)
+        {
+            Title = "NØVA · Private Session";
+            StatusText.Text = "PRIVATE SESSION · TEMPORARY PROFILE";
+        }
         Loaded += async (_, _) => await InitializeBrowserAsync();
     }
 
@@ -215,9 +229,10 @@ public partial class MainWindow : Window
     private void UpdateStatus()
     {
         if (!_initialized) return;
+        var sessionLabel = _isPrivateWindow ? "PRIVATE SESSION" : "LOCAL PROFILE";
         StatusText.Text = _shieldEnabled
-            ? $"SHIELD ON · {_blockedRequests} TRACKING REQUESTS BLOCKED · STANDARD ROUTE"
-            : "SHIELD OFF · STANDARD ROUTE";
+            ? $"{sessionLabel} · SHIELD ON · {_blockedRequests} BLOCKED · STANDARD ROUTE"
+            : $"{sessionLabel} · SHIELD OFF · STANDARD ROUTE";
         ShieldButton.Content = _shieldEnabled ? "SHIELD ON" : "SHIELD OFF";
     }
 
@@ -359,6 +374,11 @@ public partial class MainWindow : Window
 
     private void Bookmark_Click(object sender, RoutedEventArgs e)
     {
+        if (_isPrivateWindow)
+        {
+            StatusText.Text = "BOOKMARKS DISABLED IN PRIVATE SESSION";
+            return;
+        }
         if (ActiveBrowser?.Source is null) return;
         try
         {
@@ -373,6 +393,11 @@ public partial class MainWindow : Window
 
     private void OpenBookmarks_Click(object sender, RoutedEventArgs e)
     {
+        if (_isPrivateWindow)
+        {
+            StatusText.Text = "BOOKMARKS DISABLED IN PRIVATE SESSION";
+            return;
+        }
         var entries = LoadBookmarks();
         var window = new Window
         {
@@ -445,6 +470,28 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 
+    private void OpenPrivateWindow_Click(object sender, RoutedEventArgs e)
+    {
+        var privateWindow = new MainWindow(true);
+        privateWindow.Show();
+    }
+
+    private async Task CleanupPrivateProfileAsync()
+    {
+        if (!_isPrivateWindow) return;
+        for (var attempt = 0; attempt < 10; attempt++)
+        {
+            try
+            {
+                if (Directory.Exists(_profileDirectory))
+                    Directory.Delete(_profileDirectory, recursive: true);
+                return;
+            }
+            catch (IOException) { await Task.Delay(500); }
+            catch (UnauthorizedAccessException) { await Task.Delay(500); }
+        }
+    }
+
     private void OpenDownloads_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -481,6 +528,7 @@ public partial class MainWindow : Window
     {
         foreach (TabItem tab in BrowserTabs.Items)
             if (tab.Tag is WebView2 view) view.Dispose();
+        if (_isPrivateWindow) _ = CleanupPrivateProfileAsync();
         base.OnClosed(e);
     }
 }
