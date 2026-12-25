@@ -20,13 +20,14 @@ A Windows-first browser project built around **privacy, clarity and deliberate c
 
 ## CURRENT PREVIEW
 
-The repository now contains a runnable Windows desktop browser shell using Microsoft Edge WebView2.
+The repository contains a Windows desktop browser shell using Microsoft Edge WebView2, with a small native Rust policy library for hostname filtering. The current interface uses a graphite glass visual system and the project logo.
 
 Implemented in the current preview:
 - Address bar with URL normalization and DuckDuckGo search.
 - Independent browser tabs with per-tab navigation state, title updates and close controls.
 - Back, forward, reload, stop and start-page navigation for the selected tab.
-- A local tracker-domain denylist applied to WebView2 resource requests. The Shield switch enables or disables this filter and reports the number of blocked requests.
+- A small built-in tracker-domain denylist evaluated by the Rust native library (with a managed fallback). The Shield switch enables or disables this filter and reports the number of blocked requests.
+- A graphite glass interface, local brand mark, and keyboard shortcuts for common navigation.
 - Local JSON bookmarks saved under the user's local NØVA application data directory.
 - A clear-browsing-data action for the active WebView2 profile.
 - Persistent browser profile; password autosave and general autofill are disabled.
@@ -36,7 +37,7 @@ Implemented in the current preview:
 
 This is an early development preview, **not an anonymous or hardened browser**.
 
-The tracker filter is a small built-in domain list, not a maintained EasyList/uBlock-class content blocker. It can miss trackers and may occasionally block legitimate resources. It does not remove tracking parameters, inspect page scripts, or prevent first-party tracking.
+The Rust module is currently a small hostname-matching library, not a replacement browser engine. The tracker filter is a small built-in domain list, not a maintained EasyList/uBlock-class content blocker. It can miss trackers and may occasionally block legitimate resources. It does not remove tracking parameters, inspect page scripts, or prevent first-party tracking.
 
 The current network route is direct. **Tor is not integrated.** There is no verified DNS/WebRTC/IPv6 leak protection, no Tor circuit isolation, and no hardened anti-fingerprinting implementation. WebView2 is Chromium-based and does not inherit Tor Browser's privacy hardening. Do not use this preview for sensitive activity or rely on it for anonymity.
 
@@ -66,6 +67,8 @@ GitHub Actions publishes a Windows x64 preview artifact on pushes and manual wor
 - [x] Local bookmarks
 - [x] Clear profile browsing data
 - [x] Real multi-tab architecture
+- [x] Rust native hostname-policy module and unit tests
+- [x] Graphite glass interface and keyboard navigation
 - [ ] Maintained filter-list updates and exception controls
 - [ ] Isolated Tor routing with fail-closed enforcement
 - [ ] Fingerprinting and DNS/WebRTC/IPv6 leak mitigations
