@@ -1,10 +1,12 @@
 using System.IO;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 using Microsoft.Web.WebView2.Wpf;
 
 namespace NovaBrowser;
@@ -42,6 +44,7 @@ public partial class MainWindow : Window
 
     private string ProfileDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "Profiles", "Default");
     private string BookmarkFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NOVA", "Browser", "bookmarks.json");
+    private string DownloadDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "NOVA");
     private WebView2? ActiveBrowser => (BrowserTabs.SelectedItem as TabItem)?.Tag as WebView2;
 
     public MainWindow()
@@ -55,6 +58,7 @@ public partial class MainWindow : Window
         try
         {
             Directory.CreateDirectory(ProfileDirectory);
+            Directory.CreateDirectory(DownloadDirectory);
             _environment = await CoreWebView2Environment.CreateAsync(null, ProfileDirectory);
             _initialized = true;
             await CreateTabAsync("https://duckduckgo.com");
@@ -92,6 +96,8 @@ public partial class MainWindow : Window
             core.Settings.IsStatusBarEnabled = false;
             core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
             core.WebResourceRequested += OnWebResourceRequested;
+            core.DownloadStarting += OnDownloadStarting;
+            core.DocumentTitleChanged += (_, _) => Dispatcher.BeginInvoke(() => SetTabTitle(tab, GetPageTitle(browser)));
             core.NavigationStarting += (_, e) => Dispatcher.Invoke(() =>
             {
                 if (BrowserTabs.SelectedItem == tab) AddressBox.Text = e.Uri;
@@ -161,6 +167,40 @@ public partial class MainWindow : Window
     }
 
     private void SetTabTitle(TabItem tab, string title) => tab.Header = MakeClosableTabHeader(tab, title);
+
+
+    private void OnDownloadStarting(object? sender, CoreWebView2DownloadStartingEventArgs e)
+    {
+        var suggestedName = Path.GetFileName(e.ResultFilePath);
+        if (string.IsNullOrWhiteSpace(suggestedName)) suggestedName = "download";
+        var dialog = new SaveFileDialog
+        {
+            Title = "Save download",
+            FileName = suggestedName,
+            InitialDirectory = DownloadDirectory,
+            AddExtension = true,
+            OverwritePrompt = true,
+            CheckPathExists = true
+        };
+
+        if (dialog.ShowDialog(this) != true)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        e.ResultFilePath = dialog.FileName;
+        e.Handled = true;
+        var operation = e.DownloadOperation;
+        operation.StateChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (operation.State == CoreWebView2DownloadState.Completed)
+                StatusText.Text = $"DOWNLOAD COMPLETE · {Path.GetFileName(operation.ResultFilePath)}";
+            else if (operation.State == CoreWebView2DownloadState.Interrupted)
+                StatusText.Text = "DOWNLOAD INTERRUPTED";
+        });
+        StatusText.Text = "DOWNLOAD STARTED";
+    }
 
     private void OnWebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
@@ -285,21 +325,137 @@ public partial class MainWindow : Window
 
     private void Shield_Click(object sender, RoutedEventArgs e) { _shieldEnabled = !_shieldEnabled; UpdateStatus(); }
 
+
+    private List<string> LoadBookmarks()
+    {
+        try
+        {
+            if (!File.Exists(BookmarkFile)) return new List<string>();
+            return JsonSerializer.Deserialize<List<string>>(File.ReadAllText(BookmarkFile))?
+                .Where(value => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
+                                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList() ?? new List<string>();
+        }
+        catch (JsonException)
+        {
+            StatusText.Text = "BOOKMARK FILE COULD NOT BE READ";
+            return new List<string>();
+        }
+        catch (IOException)
+        {
+            StatusText.Text = "BOOKMARK FILE IS UNAVAILABLE";
+            return new List<string>();
+        }
+    }
+
+    private void SaveBookmarks(List<string> entries)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(BookmarkFile)!);
+        var temporaryFile = BookmarkFile + ".tmp";
+        File.WriteAllText(temporaryFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(temporaryFile, BookmarkFile, true);
+    }
+
     private void Bookmark_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveBrowser?.Source is null) return;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(BookmarkFile)!);
-            var entries = File.Exists(BookmarkFile) ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(BookmarkFile)) ?? new() : new List<string>();
+            var entries = LoadBookmarks();
             var current = ActiveBrowser.Source.ToString();
             if (!entries.Contains(current, StringComparer.OrdinalIgnoreCase)) entries.Add(current);
-            var temporaryFile = BookmarkFile + ".tmp";
-            File.WriteAllText(temporaryFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
-            File.Move(temporaryFile, BookmarkFile, true);
+            SaveBookmarks(entries);
             StatusText.Text = "BOOKMARK SAVED LOCALLY";
         }
-        catch (Exception ex) { MessageBox.Show("Could not save bookmark.\n\n" + ex.Message, "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Warning); }
+        catch (Exception ex) { MessageBox.Show("Could not save bookmark.\\n\\n" + ex.Message, "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private void OpenBookmarks_Click(object sender, RoutedEventArgs e)
+    {
+        var entries = LoadBookmarks();
+        var window = new Window
+        {
+            Owner = this,
+            Title = "NØVA · Bookmarks",
+            Width = 660,
+            Height = 520,
+            MinWidth = 480,
+            MinHeight = 360,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(25, 33, 42)),
+            Foreground = System.Windows.Media.Brushes.White
+        };
+
+        var layout = new Grid { Margin = new Thickness(22) };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var heading = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
+        heading.Children.Add(new TextBlock { Text = "YOUR BOOKMARKS", FontSize = 19, FontWeight = FontWeights.Bold });
+        heading.Children.Add(new TextBlock { Text = "Stored locally on this device.", Margin = new Thickness(0, 5, 0, 0), Foreground = System.Windows.Media.Brushes.LightGray });
+        Grid.SetRow(heading, 0);
+        layout.Children.Add(heading);
+
+        var list = new ListBox
+        {
+            ItemsSource = entries,
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(31, 41, 51)),
+            Foreground = System.Windows.Media.Brushes.White,
+            BorderBrush = System.Windows.Media.Brushes.Gray,
+            BorderThickness = new Thickness(1),
+            Padding = new Thickness(8)
+        };
+        Grid.SetRow(list, 1);
+        layout.Children.Add(list);
+
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        var open = new Button { Content = "OPEN", MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+        var remove = new Button { Content = "REMOVE", MinWidth = 90, Margin = new Thickness(0, 0, 8, 0) };
+        var close = new Button { Content = "CLOSE", MinWidth = 90 };
+        open.Click += async (_, _) =>
+        {
+            if (list.SelectedItem is not string selected) return;
+            if (ActiveBrowser is { } active) NavigateIn(active, selected);
+            else await CreateTabAsync(selected);
+            window.Close();
+        };
+        remove.Click += (_, _) =>
+        {
+            if (list.SelectedItem is not string selected) return;
+            entries.Remove(selected);
+            SaveBookmarks(entries);
+            list.ItemsSource = null;
+            list.ItemsSource = entries.ToList();
+        };
+        close.Click += (_, _) => window.Close();
+        actions.Children.Add(open);
+        actions.Children.Add(remove);
+        actions.Children.Add(close);
+        Grid.SetRow(actions, 2);
+        layout.Children.Add(actions);
+        window.Content = new Border
+        {
+            CornerRadius = new CornerRadius(18),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(25, 33, 42)),
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(93, 115, 132)),
+            BorderThickness = new Thickness(1),
+            Child = layout
+        };
+        window.ShowDialog();
+    }
+
+    private void OpenDownloads_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(DownloadDirectory);
+            Process.Start(new ProcessStartInfo { FileName = DownloadDirectory, UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not open the downloads folder.\\n\\n" + ex.Message, "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private async void ClearData_Click(object sender, RoutedEventArgs e)
