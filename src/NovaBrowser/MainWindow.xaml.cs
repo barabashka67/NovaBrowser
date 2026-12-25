@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         if (_isPrivateWindow)
         {
             Title = "NØVA · Private Session";
+            ProfileLabel.Text = "EPHEMERAL PRIVATE PROFILE";
             StatusText.Text = "PRIVATE SESSION · TEMPORARY PROFILE";
         }
         Loaded += async (_, _) => await InitializeBrowserAsync();
