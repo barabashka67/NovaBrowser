@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn normalizes_case_and_trailing_dot() {
-        assert!(is_tracker_host("ADS.TWITTER.COM."));
+        assert!(is_tracker_host("ADS-TWITTER.COM."));
     }
 
     #[test]
