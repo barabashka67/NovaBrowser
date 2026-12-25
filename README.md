@@ -30,6 +30,9 @@ Implemented in the current preview:
 - A graphite glass interface, local brand mark, and keyboard shortcuts for common navigation.
 - Local JSON bookmarks saved under the user's local NØVA application data directory.
 - A clear-browsing-data action for the active WebView2 profile.
+- A local bookmark manager with open/remove actions.
+- A download save dialog and a dedicated NØVA downloads folder.
+- Separate private windows using temporary WebView2 user-data directories, with best-effort cleanup on close. Private windows use the normal network route and do not provide IP anonymity.
 - Persistent browser profile; password autosave and general autofill are disabled.
 - GitHub Actions Windows x64 build workflow.
 
@@ -64,7 +67,9 @@ GitHub Actions publishes a Windows x64 preview artifact on pushes and manual wor
 
 - [x] Windows desktop shell and navigation
 - [x] Basic tracker-domain request filtering with a user-visible switch
-- [x] Local bookmarks
+- [x] Local bookmarks and bookmark manager
+- [x] Download save flow
+- [x] Temporary-profile private windows (local-session privacy only)
 - [x] Clear profile browsing data
 - [x] Real multi-tab architecture
 - [x] Rust native hostname-policy module and unit tests
