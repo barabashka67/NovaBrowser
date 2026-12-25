@@ -42,7 +42,8 @@ fn is_tracker_host(host: &str) -> bool {
 
 /// Returns 1 when the hostname matches the built-in tracker list, otherwise 0.
 ///
-/// Safety: host must point to a valid, NUL-terminated UTF-8 string for this call.
+/// # Safety
+/// The host pointer must reference a valid, NUL-terminated UTF-8 string for this call.
 #[no_mangle]
 pub unsafe extern "C" fn nova_should_block_host(host: *const c_char) -> u8 {
     if host.is_null() {
