@@ -54,7 +54,7 @@ See [DESIGN SYSTEM](docs/DESIGN_SYSTEM.md) and [SECURITY MODEL](docs/SECURITY.md
 
 ## BUILD
 
-Requirements: Windows 10/11, .NET 8 SDK and Microsoft Edge WebView2 Runtime.
+Development requirements: Windows 10/11 x64, .NET 8 SDK, Rust stable and Microsoft Edge WebView2 Runtime. The downloadable release is a single self-contained `NOVA.exe` and does not require a separately installed .NET runtime.
 
 ```powershell
 cargo build --manifest-path native/nova_core/Cargo.toml --release --target x86_64-pc-windows-msvc
@@ -62,9 +62,9 @@ dotnet restore NovaBrowser.sln
 dotnet run --project src/NovaBrowser/NovaBrowser.csproj
 ```
 
-The Rust DLL is optional for local development; if it has not been built, the browser uses the small managed fallback tracker list. GitHub Actions builds and bundles the native DLL before publishing.
+The Rust DLL is optional for local development; if it has not been built, the browser uses the small managed fallback tracker list. GitHub Actions builds the Rust module and embeds it into the single-file application; the app extracts it into its private application-data runtime folder when needed.
 
-GitHub Actions publishes a Windows x64 preview artifact on pushes and manual workflow runs. The WebView2 Evergreen Runtime is a separate prerequisite and is not bundled into the application.
+GitHub Actions publishes exactly one Windows x64 file: `NOVA.exe`. The .NET runtime and native application payload are bundled. If Microsoft WebView2 Runtime is missing, NØVA downloads and runs Microsoft's official bootstrapper automatically on first launch; an internet connection is therefore required for that first-time setup on machines without WebView2. The browser is not an offline all-in-one package, and the release targets Windows 10/11 x64 rather than every operating system or CPU architecture.
 
 ## ROADMAP
 
