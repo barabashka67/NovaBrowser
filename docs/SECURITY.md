@@ -2,7 +2,7 @@
 
 ## Current status
 
-This document describes intended behavior. The implementation is not complete and no protection claim should be interpreted as verified until automated tests exist.
+This is an early preview. The implementation is incomplete; no anonymity, leak-prevention or hardened-browser claim is made.
 
 ## Threat model
 
@@ -16,10 +16,13 @@ NØVA does not guarantee protection against a compromised operating system, mali
 
 ## Network modes
 
-### Standard protected mode
-Uses the configured network connection with tracker protections and browser privacy hardening. It does not hide the user's IP address from websites.
+### Standard mode (current)
+Uses the normal system network route. The current preview applies a small built-in tracker-host denylist and disables password autosave and general autofill in WebView2. It does not hide the user's IP address, and DNS, WebRTC and IPv6 leak protection have not been verified. Do not treat this mode as hardened.
 
-### Tor mode
+### Private window (current)
+Uses a separate temporary WebView2 user-data directory for that window and attempts to delete it after the window closes. This is local-session data minimization, not network anonymity. Downloaded files intentionally remain where the user saved them. Filesystem deletion is best-effort and is not a forensic secure erase.
+
+### Tor mode (not implemented)
 Must route browser traffic through Tor and verify the route before allowing navigation. If Tor is unavailable or the route check fails, navigation must be blocked rather than sent directly. DNS and auxiliary traffic must not bypass the Tor route.
 
 ### Additional proxy routes
@@ -30,7 +33,7 @@ Any future proxy mode must show the operator, route type and trust limitations. 
 - Do not implement custom cryptography.
 - Keep the browser engine and network-routing components updated.
 - Treat extensions as a significant attack surface.
-- Do not persist private-session history, cookies or cache after session teardown.
+- Keep private-window cookies, cache and site storage in a separate temporary profile and attempt cleanup after close; verify cleanup behavior on Windows versions.
 - Make diagnostics opt-in and scrub sensitive values.
 - Maintain regression tests for DNS, WebRTC, IPv6 and proxy bypass behavior.
 - Publish known limitations and security advisories.
