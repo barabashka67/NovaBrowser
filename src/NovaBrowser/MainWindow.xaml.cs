@@ -1,5 +1,6 @@
 using System.IO;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
@@ -13,6 +14,37 @@ namespace NovaBrowser;
 
 public partial class MainWindow : Window
 {
+    private static readonly HttpClient RuntimeHttpClient = new();
+
+    static MainWindow()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(MainWindow).Assembly, (libraryName, assembly, searchPath) =>
+        {
+            if (!string.Equals(libraryName, "nova_core", StringComparison.OrdinalIgnoreCase))
+                return IntPtr.Zero;
+
+            var target = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "NOVA", "Runtime", "nova_core.dll");
+            try
+            {
+                if (!File.Exists(target))
+                {
+                    using var resource = typeof(MainWindow).Assembly.GetManifestResourceStream("NovaBrowser.native.nova_core.dll");
+                    if (resource is null) return IntPtr.Zero;
+                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    var temporary = target + ".new";
+                    using (var output = File.Create(temporary)) resource.CopyTo(output);
+                    File.Move(temporary, target, true);
+                }
+                return NativeLibrary.Load(target);
+            }
+            catch
+            {
+                return IntPtr.Zero;
+            }
+        });
+    }
     private bool _initialized;
     private readonly bool _isPrivateWindow;
     private readonly string _profileDirectory;
@@ -68,10 +100,60 @@ public partial class MainWindow : Window
         Loaded += async (_, _) => await InitializeBrowserAsync();
     }
 
+    private async Task<bool> EnsureWebView2RuntimeAsync()
+    {
+        try
+        {
+            _ = CoreWebView2Environment.GetAvailableBrowserVersionString();
+            return true;
+        }
+        catch
+        {
+            var installerPath = Path.Combine(Path.GetTempPath(), "NOVA-WebView2Bootstrapper.exe");
+            try
+            {
+                using var response = await RuntimeHttpClient.GetAsync(
+                    "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+                    HttpCompletionOption.ResponseHeadersRead);
+                response.EnsureSuccessStatusCode();
+                await using (var output = File.Create(installerPath))
+                    await response.Content.CopyToAsync(output);
+
+                using var installer = Process.Start(new ProcessStartInfo
+                {
+                    FileName = installerPath,
+                    ArgumentList = { "/silent", "/install" },
+                    UseShellExecute = true
+                });
+                if (installer is null) return false;
+                await installer.WaitForExitAsync();
+
+                _ = CoreWebView2Environment.GetAvailableBrowserVersionString();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "NØVA needs Microsoft WebView2 Runtime. It could not be installed automatically. Check your internet connection and try again.\n\n" + ex.Message,
+                    "NØVA Browser · Web engine setup", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+            finally
+            {
+                try { if (File.Exists(installerPath)) File.Delete(installerPath); } catch { }
+            }
+        }
+    }
+
     private async Task InitializeBrowserAsync()
     {
         try
         {
+            if (!await EnsureWebView2RuntimeAsync())
+            {
+                StatusText.Text = "WEB ENGINE SETUP REQUIRED";
+                return;
+            }
             Directory.CreateDirectory(ProfileDirectory);
             Directory.CreateDirectory(DownloadDirectory);
             _environment = await CoreWebView2Environment.CreateAsync(null, ProfileDirectory);
