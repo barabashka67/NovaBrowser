@@ -202,9 +202,67 @@ public partial class MainWindow : Window
 
     private void BrowserTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (e.Source != BrowserTabs) return;
         var browser = ActiveBrowser;
-        if (browser?.Source is not null) AddressBox.Text = browser.Source.ToString();
+        AddressBox.Text = browser?.Source?.ToString() ?? string.Empty;
         UpdateStatus();
+    }
+
+    private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var control = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+        var shift = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
+
+        if (control && e.Key == Key.L)
+        {
+            AddressBox.Focus();
+            AddressBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.T)
+        {
+            await CreateTabAsync();
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.W)
+        {
+            if (BrowserTabs.SelectedItem is TabItem tab) CloseTab(tab);
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.Tab)
+        {
+            if (BrowserTabs.Items.Count > 1)
+            {
+                var next = (BrowserTabs.SelectedIndex + (shift ? BrowserTabs.Items.Count - 1 : 1)) % BrowserTabs.Items.Count;
+                BrowserTabs.SelectedIndex = next;
+            }
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.R)
+        {
+            ActiveBrowser?.Reload();
+            e.Handled = true;
+        }
+        else if (control && e.Key == Key.D)
+        {
+            Bookmark_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            ActiveBrowser?.CoreWebView2?.Stop();
+            e.Handled = true;
+        }
+        else if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt && e.Key == Key.Left)
+        {
+            Back_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
+        else if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt && e.Key == Key.Right)
+        {
+            Forward_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+        }
     }
 
     private void AddressBox_KeyDown(object sender, KeyEventArgs e)
@@ -237,7 +295,9 @@ public partial class MainWindow : Window
             var entries = File.Exists(BookmarkFile) ? JsonSerializer.Deserialize<List<string>>(File.ReadAllText(BookmarkFile)) ?? new() : new List<string>();
             var current = ActiveBrowser.Source.ToString();
             if (!entries.Contains(current, StringComparer.OrdinalIgnoreCase)) entries.Add(current);
-            File.WriteAllText(BookmarkFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
+            var temporaryFile = BookmarkFile + ".tmp";
+            File.WriteAllText(temporaryFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temporaryFile, BookmarkFile, true);
             StatusText.Text = "BOOKMARK SAVED LOCALLY";
         }
         catch (Exception ex) { MessageBox.Show("Could not save bookmark.\n\n" + ex.Message, "NØVA Browser", MessageBoxButton.OK, MessageBoxImage.Warning); }
@@ -250,6 +310,10 @@ public partial class MainWindow : Window
         if (answer != MessageBoxResult.Yes) return;
         try
         {
+            foreach (TabItem tab in BrowserTabs.Items)
+                if (tab.Tag is WebView2 view && view.CoreWebView2 is not null)
+                    view.CoreWebView2.Stop();
+
             await ActiveBrowser.CoreWebView2.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.AllProfile);
             _blockedRequests = 0;
             UpdateStatus();
