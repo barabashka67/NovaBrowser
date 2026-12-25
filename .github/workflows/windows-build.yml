@@ -5,6 +5,9 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+concurrency:
+  group: nova-windows-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -18,6 +21,16 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
           components: rustfmt, clippy
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~\.cargo\registry
+            ~\.cargo\git
+            native\nova_core\target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('native/nova_core/Cargo.toml', 'native/nova_core/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
       - name: Check Rust formatting
         run: cargo fmt --manifest-path native/nova_core/Cargo.toml --all -- --check
       - name: Lint Rust core
