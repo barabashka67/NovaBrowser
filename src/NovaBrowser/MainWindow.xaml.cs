@@ -202,7 +202,6 @@ public partial class MainWindow : Window
 
     private void BrowserTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (e.Source != BrowserTabs) return;
         var browser = ActiveBrowser;
         AddressBox.Text = browser?.Source?.ToString() ?? string.Empty;
         UpdateStatus();
