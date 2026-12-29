@@ -1,86 +1,102 @@
 <Window x:Class="NovaBrowser.MainWindow"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="NØVA Browser" Width="1480" Height="940" MinWidth="1024" MinHeight="680"
- WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown" Background="{StaticResource Bg}"
- Foreground="{StaticResource TextMain}" FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True">
-  <Grid Margin="10">
-    <Border CornerRadius="22" Background="#FF11171D" BorderBrush="#795E7180" BorderThickness="1">
-      <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="8" Opacity=".42"/></Border.Effect>
-      <Grid ClipToBounds="True">
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NØVA Browser"
+        Width="1480" Height="940"
+        MinWidth="980" MinHeight="640"
+        WindowState="Maximized"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="#F4F6F8"
+        Foreground="#17212B"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid Background="#F4F6F8">
         <Grid.RowDefinitions>
-          <RowDefinition Height="58"/>
-          <RowDefinition Height="52"/>
-          <RowDefinition Height="68"/>
-          <RowDefinition Height="*"/>
-          <RowDefinition Height="34"/>
+            <RowDefinition Height="46"/>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="62"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="{StaticResource GlassBrush}" BorderBrush="#3D718394" BorderThickness="0,0,0,1">
-          <Grid Margin="22,0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Border Width="34" Height="34" CornerRadius="11" Background="#443D5668" BorderBrush="#9B9FB9C8" BorderThickness="1">
-                <Image Source="pack://application:,,,/Assets/NovaMark.jpeg" Stretch="UniformToFill" ClipToBounds="True" Width="34" Height="34"/>
-              </Border>
-              <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="NØVA" FontSize="20" FontWeight="Bold"/>
-                <TextBlock Text="PRIVATE BROWSING ENVIRONMENT" FontSize="8" FontWeight="SemiBold" Foreground="#91A7B7"/>
-              </StackPanel>
-            </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-              <Button Content="PRIVATE WINDOW" Padding="11,7" Margin="0,0,15,0" Click="OpenPrivateWindow_Click"/>
-              <Ellipse Width="7" Height="7" Fill="#9ED6F3" Margin="0,0,8,0"/>
-              <TextBlock x:Name="ProfileLabel" Text="LOCAL PROFILE" FontSize="9" FontWeight="SemiBold" Foreground="#AABBC7"/>
-            </StackPanel>
-          </Grid>
+
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E5E9ED" BorderThickness="0,0,0,1">
+            <Grid Margin="22,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="27" Height="27" CornerRadius="8" Background="#17212B" ClipToBounds="True">
+                        <Image Source="pack://application:,,,/Assets/NovaMark.jpeg" Stretch="UniformToFill"/>
+                    </Border>
+                    <TextBlock Text="NØVA" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="#17212B"/>
+                    <TextBlock Text="BROWSER" Margin="7,2,0,0" VerticalAlignment="Center" FontSize="9" FontWeight="SemiBold" Foreground="#7A8792"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="ProfileLabel" Text="PERSONAL PROFILE" VerticalAlignment="Center" Margin="0,0,18,0" FontSize="10" FontWeight="SemiBold" Foreground="#66737E"/>
+                    <Button Content="Private window" Padding="13,6" Background="#F1F4F6" Foreground="#25313B" BorderBrush="#E1E6EA" Click="OpenPrivateWindow_Click"/>
+                </StackPanel>
+            </Grid>
         </Border>
-        <Border Grid.Row="1" Background="#A019222B" BorderBrush="#34718494" BorderThickness="0,0,0,1">
-          <DockPanel Margin="18,0">
-            <Button DockPanel.Dock="Left" Content="+" Width="36" Height="34" FontSize="19" Padding="0" Margin="0,0,14,0" Click="NewTab_Click" ToolTip="New tab"/>
-            <TabControl x:Name="BrowserTabs" SelectionChanged="BrowserTabs_SelectionChanged" VerticalAlignment="Center"/>
-          </DockPanel>
+
+        <Border Grid.Row="1" Background="#F7F9FA" BorderBrush="#E5E9ED" BorderThickness="0,0,0,1">
+            <DockPanel Margin="18,0">
+                <Button DockPanel.Dock="Left" Content="New tab" Padding="13,5" Margin="0,0,12,0" Click="NewTab_Click" ToolTip="Open a new tab"/>
+                <TabControl x:Name="BrowserTabs" SelectionChanged="BrowserTabs_SelectionChanged" VerticalAlignment="Center"/>
+            </DockPanel>
         </Border>
-        <Border Grid.Row="2" Background="#7619232D" BorderBrush="#26718494" BorderThickness="0,0,0,1">
-          <Grid Margin="18,9">
+
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E5E9ED" BorderThickness="0,0,0,1">
+            <Grid Margin="18,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Content="Back" Width="64" Height="42" Margin="0,0,7,0" Click="Back_Click" ToolTip="Go back"/>
+                <Button Grid.Column="1" Content="Forward" Width="72" Height="42" Margin="0,0,7,0" Click="Forward_Click" ToolTip="Go forward"/>
+                <Button Grid.Column="2" Content="Reload" Width="68" Height="42" Margin="0,0,12,0" Click="Reload_Click" ToolTip="Reload page"/>
+                <Border Grid.Column="3" Background="#F2F5F7" BorderBrush="#DCE3E8" BorderThickness="1" CornerRadius="12" Padding="3">
+                    <TextBox x:Name="AddressBox" BorderThickness="0" Background="Transparent" Foreground="#1B2731"
+                             VerticalContentAlignment="Center" Padding="14,7"
+                             ToolTip="Type a website address or search phrase"
+                             Text=""/>
+                </Border>
+                <Button Grid.Column="4" Content="Home" Height="42" MinWidth="68" Margin="10,0,7,0" Click="Home_Click"/>
+                <Button x:Name="ShieldButton" Grid.Column="5" Content="Protection on" Height="42" MinWidth="112" Margin="0,0,7,0"
+                        Background="#EAF4EF" Foreground="#236343" BorderBrush="#CFE5D7" Click="Shield_Click"/>
+                <Button Grid.Column="6" Content="Bookmark" Height="42" MinWidth="92" Click="Bookmark_Click"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
-              <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="66"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Button Content="←" Width="39" Height="40" FontSize="17" Margin="0,0,7,0" Click="Back_Click" ToolTip="Back"/>
-            <Button Grid.Column="1" Content="→" Width="39" Height="40" FontSize="17" Margin="0,0,7,0" Click="Forward_Click" ToolTip="Forward"/>
-            <Button Grid.Column="2" Content="↻" Width="39" Height="40" FontSize="17" Margin="0,0,7,0" Click="Reload_Click" ToolTip="Reload"/>
-            <Button Grid.Column="3" Content="×" Width="39" Height="40" FontSize="19" Margin="0,0,12,0" Click="Stop_Click" ToolTip="Stop loading"/>
-            <Border Grid.Column="4" CornerRadius="14" Background="{StaticResource AddressBrush}" BorderBrush="#806C8292" BorderThickness="1" Padding="1">
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <TextBlock Text="⌕" FontSize="23" Foreground="#A9CBE0" VerticalAlignment="Center" Margin="15,0,10,2"/>
-                <TextBox x:Name="AddressBox" Grid.Column="1" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" Padding="2,8,14,8" Text="https://duckduckgo.com" KeyDown="AddressBox_KeyDown" ToolTip="Search or enter website address"/>
-              </Grid>
+            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E5E9ED" BorderThickness="0,0,1,0">
+                <StackPanel Margin="0,18,0,0" HorizontalAlignment="Center">
+                    <Button Width="46" Height="46" Padding="4" Margin="0,0,0,10" Content="Home" ToolTip="Home page" Click="Home_Click"/>
+                    <Button Width="46" Height="46" Padding="4" Margin="0,0,0,10" Content="Saved" ToolTip="Bookmarks" Click="OpenBookmarks_Click"/>
+                    <Button Width="46" Height="46" Padding="4" Margin="0,0,0,10" Content="Files" ToolTip="Downloads" Click="OpenDownloads_Click"/>
+                </StackPanel>
             </Border>
-            <Button Grid.Column="5" Content="HOME" Height="40" Margin="10,0,7,0" Click="Home_Click"/>
-            <Button x:Name="ShieldButton" Grid.Column="6" Content="SHIELD ON" Height="40" Margin="0,0,7,0" Background="#8C263E4D" BorderBrush="#A2A5CDE1" Click="Shield_Click"/>
-            <Button Grid.Column="7" Content="BOOKMARKS" Height="40" Margin="0,0,7,0" Click="OpenBookmarks_Click"/>
-            <Button Grid.Column="8" Content="SAVE" Height="40" Click="Bookmark_Click"/>
-          </Grid>
-        </Border>
-        <Grid Grid.Row="3" x:Name="BrowserSurface" Background="#FF10151A">
-          <Border VerticalAlignment="Top" Height="1" Background="#557FA5BD"/>
+            <Grid Grid.Column="1" x:Name="BrowserSurface" Background="#F4F6F8"/>
         </Grid>
-        <Border Grid.Row="4" Background="#C0161D24" BorderBrush="#3D718394" BorderThickness="0,1,0,0">
-          <DockPanel Margin="18,0">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Ellipse Width="6" Height="6" Fill="#9AD4F1" Margin="0,0,8,0"/>
-              <TextBlock Text="NØVA" FontSize="9" FontWeight="Bold" Foreground="#C7D5DF"/>
-              <TextBlock Text="  /  WEBVIEW2 ENGINE" FontSize="9" Foreground="#8093A1"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-              <Button Content="DOWNLOADS" Padding="9,3" Margin="0,0,8,0" FontSize="9" Click="OpenDownloads_Click"/>
-              <Button Content="CLEAR DATA" Padding="9,3" Margin="0,0,14,0" FontSize="9" Click="ClearData_Click"/>
-              <TextBlock x:Name="StatusText" Text="INITIALIZING" VerticalAlignment="Center" FontSize="9" Foreground="#B5C8D5"/>
-            </StackPanel>
-          </DockPanel>
+
+        <Border Grid.Row="4" Background="#FFFFFF" BorderBrush="#E5E9ED" BorderThickness="0,1,0,0">
+            <DockPanel Margin="18,0">
+                <TextBlock Text="NØVA" FontSize="9" FontWeight="Bold" Foreground="#52616D" VerticalAlignment="Center"/>
+                <TextBlock Text="  Browser engine: Microsoft Edge WebView2" FontSize="9" Foreground="#89949D" VerticalAlignment="Center"/>
+                <TextBlock x:Name="StatusText" DockPanel.Dock="Right" Text="Starting browser…" FontSize="9" Foreground="#66737E" VerticalAlignment="Center"/>
+            </DockPanel>
         </Border>
-      </Grid>
-    </Border>
-  </Grid>
+    </Grid>
 </Window>
