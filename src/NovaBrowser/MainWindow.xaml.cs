@@ -510,6 +510,11 @@ public partial class MainWindow : Window
 
     private void BrowserTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        BrowserSurface.Children.Clear();
+
+        if (BrowserTabs.SelectedItem is TabItem selected && selected.Content is UIElement selectedSurface)
+            BrowserSurface.Children.Add(selectedSurface);
+
         var browser = ActiveBrowser;
         AddressBox.Text = browser?.Source?.ToString() ?? string.Empty;
         UpdateStatus();
