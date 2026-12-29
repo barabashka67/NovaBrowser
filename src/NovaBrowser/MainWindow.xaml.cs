@@ -158,7 +158,7 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(DownloadDirectory);
             _environment = await CoreWebView2Environment.CreateAsync(null, ProfileDirectory);
             _initialized = true;
-            await CreateTabAsync("https://duckduckgo.com");
+            await CreateTabAsync();
             UpdateStatus();
         }
         catch (Exception ex)
@@ -218,19 +218,189 @@ public partial class MainWindow : Window
 
     private UIElement BuildStartPage(WebView2 browser)
     {
-        var panel = new Grid { Background = System.Windows.Media.Brushes.Transparent, Visibility = Visibility.Visible };
-        var stack = new StackPanel { Width = 620, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        stack.Children.Add(new TextBlock { Text = "NØVA", FontFamily = new System.Windows.Media.FontFamily("Barlow Condensed"), FontSize = 76, FontWeight = FontWeights.ExtraBold, HorizontalAlignment = HorizontalAlignment.Center });
-        stack.Children.Add(new TextBlock { Text = "PRIVATE BY DESIGN. SECURE BY DEFAULT.", FontSize = 10, Foreground = System.Windows.Media.Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,0,0,34) });
-        var input = new TextBox { Height = 54, FontSize = 16, Padding = new Thickness(20,14,20,14), VerticalContentAlignment = VerticalAlignment.Center };
-        input.Text = "Search privately or enter an address";
-        input.GotKeyboardFocus += (_, _) => { if (input.Text.StartsWith("Search privately")) input.Clear(); };
-        input.KeyDown += (_, e) => { if (e.Key == Key.Enter) { NavigateIn(browser, input.Text); e.Handled = true; } };
-        stack.Children.Add(input);
-        stack.Children.Add(new TextBlock { Text = "DUCKDUCKGO · LOCAL PROFILE · TRACKER DOMAIN FILTER", HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,24,0,0), Foreground = System.Windows.Media.Brushes.Gray, FontSize = 10 });
-        panel.Children.Add(stack);
+        var panel = new Grid
+        {
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(244, 246, 248)),
+            Visibility = Visibility.Visible,
+            Margin = new Thickness(0)
+        };
+
+        var content = new StackPanel
+        {
+            Width = 850,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+
+        content.Children.Add(new TextBlock
+        {
+            Text = "NØVA",
+            FontSize = 15,
+            FontWeight = FontWeights.Bold,
+            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(91, 105, 117)),
+            HorizontalAlignment = HorizontalAlignment.Center
+        });
+        content.Children.Add(new TextBlock
+        {
+            Text = "A clearer way to browse.",
+            FontSize = 38,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(23, 33, 43)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 12, 0, 10)
+        });
+        content.Children.Add(new TextBlock
+        {
+            Text = "Search the web, open a website, or continue where you left off.",
+            FontSize = 14,
+            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(105, 117, 128)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 0, 0, 30)
+        });
+
+        var searchCard = new Border
+        {
+            Background = System.Windows.Media.Brushes.White,
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(220, 227, 232)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(10),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                BlurRadius = 28,
+                ShadowDepth = 5,
+                Opacity = 0.08,
+                Color = System.Windows.Media.Colors.Black
+            }
+        };
+        var searchRow = new Grid();
+        searchRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        searchRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var input = new TextBox
+        {
+            Height = 54,
+            FontSize = 16,
+            Padding = new Thickness(18, 13, 18, 13),
+            VerticalContentAlignment = VerticalAlignment.Center,
+            BorderThickness = new Thickness(0),
+            Background = System.Windows.Media.Brushes.Transparent,
+            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(36, 49, 60)),
+            Text = "Search the web or enter a website address"
+        };
+        input.GotKeyboardFocus += (_, _) =>
+        {
+            if (input.Text == "Search the web or enter a website address") input.Clear();
+        };
+        input.LostKeyboardFocus += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(input.Text)) input.Text = "Search the web or enter a website address";
+        };
+        input.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            if (!string.IsNullOrWhiteSpace(input.Text) && input.Text != "Search the web or enter a website address")
+                NavigateIn(browser, input.Text);
+            e.Handled = true;
+        };
+        Grid.SetColumn(input, 0);
+        searchRow.Children.Add(input);
+
+        var searchButton = new Button
+        {
+            Content = "Search",
+            Height = 54,
+            MinWidth = 112,
+            Padding = new Thickness(22, 8, 22, 8),
+            Margin = new Thickness(8, 0, 0, 0),
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(29, 42, 54)),
+            Foreground = System.Windows.Media.Brushes.White,
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(29, 42, 54))
+        };
+        searchButton.Click += (_, _) =>
+        {
+            if (!string.IsNullOrWhiteSpace(input.Text) && input.Text != "Search the web or enter a website address")
+                NavigateIn(browser, input.Text);
+        };
+        Grid.SetColumn(searchButton, 1);
+        searchRow.Children.Add(searchButton);
+        searchCard.Child = searchRow;
+        content.Children.Add(searchCard);
+
+        content.Children.Add(new TextBlock
+        {
+            Text = "QUICK ACCESS",
+            FontSize = 10,
+            FontWeight = FontWeights.Bold,
+            Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(119, 132, 143)),
+            Margin = new Thickness(4, 34, 0, 12)
+        });
+
+        var quickLinks = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        AddQuickLink("YouTube", "https://www.youtube.com");
+        AddQuickLink("Wikipedia", "https://www.wikipedia.org");
+        AddQuickLink("GitHub", "https://github.com");
+        AddQuickLink("Reddit", "https://www.reddit.com");
+        content.Children.Add(quickLinks);
+
+        content.Children.Add(new Border
+        {
+            Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(235, 240, 243)),
+            BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(222, 229, 234)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(13),
+            Padding = new Thickness(18, 14, 18, 14),
+            Margin = new Thickness(0, 34, 0, 0),
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "YOUR CONNECTION",
+                        FontSize = 10,
+                        FontWeight = FontWeights.Bold,
+                        Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(83, 99, 112))
+                    },
+                    new TextBlock
+                    {
+                        Text = "NØVA currently uses your normal internet connection. A built-in VPN is not available in this preview.",
+                        FontSize = 12,
+                        Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(92, 107, 119)),
+                        Margin = new Thickness(0, 5, 0, 0),
+                        TextWrapping = TextWrapping.Wrap
+                    }
+                }
+            }
+        });
+
+        panel.Children.Add(content);
         browser.Visibility = Visibility.Collapsed;
+        panel.Opacity = 0;
+        panel.Loaded += (_, _) =>
+        {
+            var fade = new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(360))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+            };
+            panel.BeginAnimation(OpacityProperty, fade);
+        };
         return panel;
+
+        void AddQuickLink(string label, string address)
+        {
+            var button = new Button
+            {
+                Content = label,
+                Width = 145,
+                Height = 48,
+                Margin = new Thickness(5, 0, 5, 0),
+                Background = System.Windows.Media.Brushes.White,
+                Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(40, 54, 66)),
+                BorderBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(220, 227, 232))
+            };
+            button.Click += (_, _) => NavigateIn(browser, address);
+            quickLinks.Children.Add(button);
+        }
     }
 
     private static FrameworkElement MakeTabHeader(string title)
@@ -314,9 +484,9 @@ public partial class MainWindow : Window
         if (!_initialized) return;
         var sessionLabel = _isPrivateWindow ? "PRIVATE SESSION" : "LOCAL PROFILE";
         StatusText.Text = _shieldEnabled
-            ? $"{sessionLabel} · SHIELD ON · {_blockedRequests} BLOCKED · STANDARD ROUTE"
-            : $"{sessionLabel} · SHIELD OFF · STANDARD ROUTE";
-        ShieldButton.Content = _shieldEnabled ? "SHIELD ON" : "SHIELD OFF";
+            ? $"{sessionLabel} · TRACKER FILTER ACTIVE · {_blockedRequests} BLOCKED · VPN NOT CONNECTED"
+            : $"{sessionLabel} · TRACKER FILTER OFF · VPN NOT CONNECTED";
+        ShieldButton.Content = _shieldEnabled ? "Tracker filter on" : "Tracker filter off";
     }
 
     private static string NormalizeAddress(string input)
@@ -340,6 +510,11 @@ public partial class MainWindow : Window
 
     private void BrowserTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        BrowserSurface.Children.Clear();
+
+        if (BrowserTabs.SelectedItem is TabItem selected && selected.Content is UIElement selectedSurface)
+            BrowserSurface.Children.Add(selectedSurface);
+
         var browser = ActiveBrowser;
         AddressBox.Text = browser?.Source?.ToString() ?? string.Empty;
         UpdateStatus();
