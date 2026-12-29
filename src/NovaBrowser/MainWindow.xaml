@@ -12,7 +12,51 @@
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
-    <Grid Background="#F4F6F8">
+        <Window.Resources>
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Foreground" Value="#26333D"/><Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#DCE3E8"/><Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type Button}">
+                <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonSurface" Property="Background" Value="#EDF2F5"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.72"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonSurface" Property="Opacity" Value="0.4"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Foreground" Value="#1B2731"/><Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#DCE3E8"/><Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,9"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="CaretBrush" Value="#26333D"/>
+        </Style>
+        <Style TargetType="{x:Type TabControl}">
+            <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type TabControl}">
+                <Grid><TabPanel IsItemsHost="True" Background="Transparent"/></Grid>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+        <Style TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="#52616D"/><Setter Property="Background" Value="#EDF1F4"/>
+            <Setter Property="BorderBrush" Value="#E1E7EB"/><Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="{x:Type TabItem}">
+                <Border x:Name="TabSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="#17212B"/><Setter TargetName="TabSurface" Property="Background" Value="#FFFFFF"/><Setter TargetName="TabSurface" Property="BorderBrush" Value="#CBD5DC"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="#FFFFFF"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+<Grid Background="#F4F6F8">
         <Grid.RowDefinitions>
             <RowDefinition Height="46"/>
             <RowDefinition Height="48"/>
