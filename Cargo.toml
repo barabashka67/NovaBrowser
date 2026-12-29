@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["native/nova_core"]
+
+[workspace.package]
+license = "MIT"
+repository = "https://github.com/barabashka67/NovaBrowser"
