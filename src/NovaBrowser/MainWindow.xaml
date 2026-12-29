@@ -67,7 +67,7 @@
                     <TextBox x:Name="AddressBox" BorderThickness="0" Background="Transparent" Foreground="#1B2731"
                              VerticalContentAlignment="Center" Padding="14,7"
                              ToolTip="Type a website address or search phrase"
-                             Text=""/>
+                             KeyDown="AddressBox_KeyDown" Text=""/>
                 </Border>
                 <Button Grid.Column="4" Content="Home" Height="42" MinWidth="68" Margin="10,0,7,0" Click="Home_Click"/>
                 <Button x:Name="ShieldButton" Grid.Column="5" Content="Protection on" Height="42" MinWidth="112" Margin="0,0,7,0"
